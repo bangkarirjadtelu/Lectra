@@ -49,7 +49,7 @@ export function ProgressJADPage() {
   }, [year]);
 
   const fakultasOptions = ['Semua', ...Array.from(new Set(jadList.map(item => item.fakultas)))];
-  const statusOptions = ['Semua', 'TERCAPAI', 'BELUM TERCAPAI'];
+  const statusOptions = ['Semua', 'TERCAPAI', 'DALAM PENGAJUAN', 'BELUM TERCAPAI'];
   const jenisOptions = ['Semua', 'OPEX', 'CAPEX'];
 
   const filteredList = jadList.filter(item => {
@@ -65,12 +65,14 @@ export function ProgressJADPage() {
 
   const totalDosen = filteredList.length;
   const tercapai = filteredList.filter(item => item.status === 'TERCAPAI').length;
+  const dalamPengajuan = filteredList.filter(item => item.status === 'DALAM PENGAJUAN').length;
   const belumTercapai = filteredList.filter(item => item.status === 'BELUM TERCAPAI').length;
   const percentage = totalDosen > 0 ? parseFloat(((tercapai / totalDosen) * 100).toFixed(1)) : 0;
 
   const getBadgeVariant = (status: JADStatus) => {
     switch (status) {
       case 'TERCAPAI': return 'success';
+      case 'DALAM PENGAJUAN':
       case 'DALAM PROSES': return 'warning';
       case 'BELUM TERCAPAI': return 'danger';
       default: return 'secondary';
@@ -159,50 +161,62 @@ export function ProgressJADPage() {
       {/* Summary Ribbon */}
       <div className="flex flex-col lg:flex-row bg-white transition-colors rounded-xl border border-[#E4E7EC] shadow-sm mb-6 divide-y lg:divide-y-0 lg:divide-x divide-[#E4E7EC] overflow-hidden">
 
-        <div className="flex-1 px-5 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#F7F7F8] flex items-center justify-center text-[#667085]">
+        <div className="flex-1 px-4 py-3 flex items-center justify-between hover:bg-gray-50 transition-colors">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-[#F7F7F8] flex items-center justify-center text-[#667085] shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
             </div>
             <p className="text-[11px] font-bold text-[#667085] uppercase tracking-wider">Total Dosen</p>
           </div>
-          <p className="text-2xl font-extrabold text-[#1F2937]">
+          <p className="text-xl xl:text-2xl font-extrabold text-[#1F2937]">
             <AnimatedNumber value={totalDosen} duration={1500} />
           </p>
         </div>
 
-        <div className="flex-1 px-5 py-3 flex items-center justify-between hover:bg-[#F9FCFB] transition-colors">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#E8F5EF] flex items-center justify-center text-[#16805B]">
+        <div className="flex-1 px-4 py-3 flex items-center justify-between hover:bg-[#F9FCFB] transition-colors">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-[#E8F5EF] flex items-center justify-center text-[#16805B] shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
             <p className="text-[11px] font-bold text-[#16805B] uppercase tracking-wider">Tercapai</p>
           </div>
-          <p className="text-2xl font-extrabold text-[#16805B]">
+          <p className="text-xl xl:text-2xl font-extrabold text-[#16805B]">
             <AnimatedNumber value={tercapai} duration={1500} />
           </p>
         </div>
 
-        <div className="flex-1 px-5 py-3 flex items-center justify-between hover:bg-[#FEF9F9] transition-colors">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#FDECEC] flex items-center justify-center text-[#B42318]">
+        <div className="flex-1 px-4 py-3 flex items-center justify-between hover:bg-[#FFFDF7] transition-colors">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-[#FFF4D6] flex items-center justify-center text-[#C88719] shrink-0">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <p className="text-[11px] font-bold text-[#C88719] uppercase tracking-wider">Dalam Pengajuan</p>
+          </div>
+          <p className="text-xl xl:text-2xl font-extrabold text-[#C88719]">
+            <AnimatedNumber value={dalamPengajuan} duration={1500} />
+          </p>
+        </div>
+
+        <div className="flex-1 px-4 py-3 flex items-center justify-between hover:bg-[#FEF9F9] transition-colors">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-[#FDECEC] flex items-center justify-center text-[#B42318] shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             </div>
             <p className="text-[11px] font-bold text-[#B42318] uppercase tracking-wider">Belum Tercapai</p>
           </div>
-          <p className="text-2xl font-extrabold text-[#B42318]">
+          <p className="text-xl xl:text-2xl font-extrabold text-[#B42318]">
             <AnimatedNumber value={belumTercapai} duration={1500} />
           </p>
         </div>
 
-        <div className="flex-1 px-5 py-3 flex items-center justify-between bg-gradient-to-r from-[#F8E9ED]/20 to-transparent">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#F8E9ED] flex items-center justify-center text-[#8F2438]">
+        <div className="flex-1 px-4 py-3 flex items-center justify-between bg-gradient-to-r from-[#F8E9ED]/20 to-transparent">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-full bg-[#F8E9ED] flex items-center justify-center text-[#8F2438] shrink-0">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path strokeLinecap="round" strokeLinejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
             </div>
             <p className="text-[11px] font-bold text-[#8F2438] uppercase tracking-wider">Persentase</p>
           </div>
-          <p className="text-2xl font-extrabold text-[#8F2438]">
+          <p className="text-xl xl:text-2xl font-extrabold text-[#8F2438]">
             <AnimatedNumber value={percentage} decimals={1} decimal="," suffix="%" duration={1500} />
           </p>
         </div>
@@ -493,6 +507,7 @@ export function ProgressJADPage() {
                     onChange={(val) => setForm({ ...form, status: val as JADStatus })}
                     options={[
                       { label: 'BELUM TERCAPAI', value: 'BELUM TERCAPAI' },
+                      { label: 'DALAM PENGAJUAN', value: 'DALAM PENGAJUAN' },
                       { label: 'TERCAPAI', value: 'TERCAPAI' }
                     ]}
                     buttonClassName="w-full text-xs font-medium bg-white transition-colors border border-[#E4E7EC] rounded-[6px] px-2.5 py-1.5 text-[#1F2937] outline-none"

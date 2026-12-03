@@ -75,7 +75,7 @@ export interface PublicPenerimaAnggaran {
   alokasi_id: string;
 }
 
-export type JADStatus = 'BELUM ADA DATA' | 'DALAM PROSES' | 'TERCAPAI' | 'BELUM TERCAPAI' | 'TIDAK DITARGETKAN';
+export type JADStatus = 'BELUM ADA DATA' | 'DALAM PROSES' | 'DALAM PENGAJUAN' | 'TERCAPAI' | 'BELUM TERCAPAI' | 'TIDAK DITARGETKAN';
 
 export interface AdminJadListItem {
   dosen_id: string;
