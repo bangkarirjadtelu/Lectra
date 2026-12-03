@@ -61,6 +61,7 @@ export const JadService = {
       status: data.status,
       tanggal_sk: data.tanggalSk || null,
       nomor_sk: data.nomorSk || null,
+      tmt_jad: data.tmtJad || null,
       dokumen_path: data.dokumenPath || null,
       updated_at: new Date().toISOString()
     };

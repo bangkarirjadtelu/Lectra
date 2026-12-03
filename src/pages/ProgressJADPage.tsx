@@ -90,6 +90,7 @@ export function ProgressJADPage() {
       status: item.status,
       tanggalSk: item.tanggal_sk || '',
       nomorSk: item.nomor_sk || '',
+      tmtJad: item.tmt_jad || '',
       dokumenPath: item.dokumen_path || ''
     });
     setFile(null);
@@ -127,6 +128,7 @@ export function ProgressJADPage() {
         status: form.status as JADStatus,
         tanggalSk: form.tanggalSk,
         nomorSk: form.nomorSk,
+        tmtJad: form.tmtJad,
         dokumenPath: finalPath
       });
 
@@ -470,6 +472,10 @@ export function ProgressJADPage() {
                     <span className="text-[#667085]">Tanggal SK</span>
                     <span className="font-medium text-[#1F2937] text-right">{selectedItem.tanggal_sk ? new Date(selectedItem.tanggal_sk).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#667085]">TMT JAD</span>
+                    <span className="font-medium text-[#1F2937] text-right">{selectedItem.tmt_jad ? new Date(selectedItem.tmt_jad).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}</span>
+                  </div>
                   <div className="flex justify-between items-center pt-1">
                     <span className="text-[#667085]">Dokumen SK</span>
                     {selectedItem.dokumen_path ? (
@@ -521,9 +527,12 @@ export function ProgressJADPage() {
                 </FormField>
               </div>
               
-              <div className="mb-1.5">
+              <div className="grid grid-cols-2 gap-2 mb-1.5">
                 <FormField label={<span>Tanggal SK {form.status === 'TERCAPAI' && <span className="text-[#8F2438]">*</span>}</span>}>
                   <input type="date" value={form.tanggalSk || ''} onChange={e => setForm({ ...form, tanggalSk: e.target.value })} className="w-full text-xs bg-white transition-colors border border-[#E4E7EC] rounded-[6px] px-2.5 py-1.5 outline-none focus:border-[#8F2438] focus:ring-1 focus:ring-[#8F2438]/20" />
+                </FormField>
+                <FormField label="TMT JAD (Opsional)">
+                  <input type="date" value={form.tmtJad || ''} onChange={e => setForm({ ...form, tmtJad: e.target.value })} className="w-full text-xs bg-white transition-colors border border-[#E4E7EC] rounded-[6px] px-2.5 py-1.5 outline-none focus:border-[#8F2438] focus:ring-1 focus:ring-[#8F2438]/20" />
                 </FormField>
               </div>
 

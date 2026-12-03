@@ -98,6 +98,7 @@ export interface AdminJadListItem {
   status: JADStatus;
   tanggal_sk?: string;
   nomor_sk?: string;
+  tmt_jad?: string;
   dokumen_path?: string;
 }
 
@@ -110,5 +111,6 @@ export interface ProgressJad {
   status: JADStatus;
   tanggalSk?: string;
   nomorSk?: string;
+  tmtJad?: string;
   dokumenPath?: string;
 }
