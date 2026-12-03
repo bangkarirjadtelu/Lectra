@@ -396,8 +396,8 @@ export function DosenDashboard({ token, onBack }: DosenDashboardProps) {
                       
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-[#98A2B3] font-medium">{pct}% terealisasi <span className="font-normal opacity-70">({jumlah}x)</span></span>
-                        <span className={`font-semibold ${overBudget ? 'text-[#C88719]' : 'text-[#16805B]'}`}>
-                          {overBudget ? 'Over: ' : 'Sisa: '}{formatRupiah(Math.abs(sisa))}
+                        <span className={`font-semibold ${overBudget ? 'text-[#B42318]' : 'text-[#16805B]'}`}>
+                          {overBudget ? `Sisa: -${formatRupiah(Math.abs(sisa))}` : `Sisa: ${formatRupiah(sisa)}`}
                         </span>
                       </div>
                     </div>

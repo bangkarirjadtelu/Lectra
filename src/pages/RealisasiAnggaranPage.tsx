@@ -78,7 +78,7 @@ export function RealisasiAnggaranPage() {
   const [simkug, setSimkug] = useState('');
   const [keterangan, setKeterangan] = useState('');
   const [nominalError, setNominalError] = useState('');
-  const [capexWarning, setCapexWarning] = useState('');
+  const [overBudgetWarning, setOverBudgetWarning] = useState('');
   const [fileDokumen, setFileDokumen] = useState<File | null>(null);
   const [fileDokumenName, setFileDokumenName] = useState('');
 
@@ -150,25 +150,25 @@ export function RealisasiAnggaranPage() {
   const sisa = selectedAlokasi ? selectedAlokasi.nominal - totalReal : 0;
   const overBudget = sisa < 0;
   const status = selectedAlokasi ? selectedAlokasi.status : 'NORMAL';
-  const progressPct = selectedAlokasi ? Math.min(100, Math.round((totalReal / selectedAlokasi.nominal) * 100)) : 0;
+  const progressPct = selectedAlokasi && selectedAlokasi.nominal > 0
+    ? Math.round((totalReal / selectedAlokasi.nominal) * 100)
+    : 0;
 
   const validateNominal = (val: string, currentEditingNominal: number = 0) => {
     const num = parseInt(val.replace(/\D/g, '')) || 0;
     setNominalError('');
-    setCapexWarning('');
+    setOverBudgetWarning('');
     if (!selectedAlokasi) return;
-    
+
     // For editing, we allow the totalReal to be adjusted by the difference
     const sisaEfektif = sisa + currentEditingNominal;
-    
-    if (selectedAlokasi.jenis === 'OPEX' && num > sisaEfektif) {
-      setNominalError(sisaEfektif <= 0
-        ? 'Anggaran OPEX telah habis. Tidak dapat menambah realisasi.'
-        : `Nominal realisasi melebihi sisa anggaran OPEX. Maks: ${formatRupiah(sisaEfektif)}`);
-    }
-    if (selectedAlokasi.jenis === 'CAPEX' && num > sisaEfektif) {
+
+    if (num > sisaEfektif) {
       const lebih = num - sisaEfektif;
-      setCapexWarning(`Realisasi CAPEX melebihi anggaran sebesar ${formatRupiah(lebih)}. Transaksi tetap diizinkan.`);
+      const sisaSetelah = sisaEfektif - num;
+      setOverBudgetWarning(
+        `Realisasi ${selectedAlokasi.jenis} melebihi anggaran sebesar ${formatRupiah(lebih)} (Sisa anggaran akan menjadi -${formatRupiah(Math.abs(sisaSetelah))}). Transaksi tetap diizinkan.`
+      );
     }
   };
 
@@ -183,7 +183,7 @@ export function RealisasiAnggaranPage() {
       setEditingRealisasiId(null);
       setTanggal(''); setNominalInput(''); setSimkug(''); setKeterangan('');
     }
-    setNominalError(''); setCapexWarning(''); setFileDokumen(null); setFileDokumenName('');
+    setNominalError(''); setOverBudgetWarning(''); setFileDokumen(null); setFileDokumenName('');
     setModalOpen(true);
   };
 
@@ -195,7 +195,6 @@ export function RealisasiAnggaranPage() {
       return;
     }
 
-    // Server akan memvalidasi ini via trigger, tapi kita berikan early warning di client
     if (nominalError) {
       showToast('Perbaiki error sebelum menyimpan.', 'error');
       return;
@@ -228,8 +227,8 @@ export function RealisasiAnggaranPage() {
           keterangan: keterangan,
           dokumen: uploadedDokumenUrl
         });
-        if (capexWarning) {
-          showToast(`Realisasi CAPEX disimpan. Over budget aktif.`, 'warning');
+        if (overBudgetWarning) {
+          showToast(`Realisasi ${selectedAlokasi?.jenis || ''} disimpan. Over budget aktif.`, 'warning');
         } else {
           showToast('Realisasi anggaran berhasil ditambahkan.');
         }
@@ -341,7 +340,8 @@ export function RealisasiAnggaranPage() {
             ) : filtered.map(alok => {
               const dosen = dosenList.find(d => d.id === alok.dosenId)!;
               const total = alok.totalRealisasi;
-              const pct = Math.min(100, Math.round((total / alok.nominal) * 100));
+              const pct = alok.nominal > 0 ? Math.round((total / alok.nominal) * 100) : 0;
+              const isOver = total > alok.nominal;
               const status = alok.status;
               const isSelected = selectedAlokasiId === alok.id;
               return (
@@ -365,10 +365,10 @@ export function RealisasiAnggaranPage() {
                   <div className="mt-1"><KeperluanCompact keperluan={alok.keperluan} /></div>
                   <p className="text-base font-bold text-[#1F2937] mt-2">{formatRupiah(alok.nominal)}</p>
                   <div className="mt-2 h-1.5 bg-[#E4E7EC] rounded-full overflow-hidden">
-                    <div className="h-full rounded-full bg-[#8F2438]" style={{ width: `${pct}%` }} />
+                    <div className={`h-full rounded-full ${isOver ? 'bg-[#C88719]' : 'bg-[#8F2438]'}`} style={{ width: `${Math.min(100, pct)}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-1.5">
-                    <p className="text-[10px] text-[#98A2B3]">{pct}% terealisasi</p>
+                    <p className={`text-[10px] ${isOver ? 'text-[#C88719] font-semibold' : 'text-[#98A2B3]'}`}>{pct}% terealisasi</p>
                   </div>
                 </button>
               );
@@ -424,11 +424,11 @@ export function RealisasiAnggaranPage() {
                     { label: 'Anggaran Ditetapkan', value: formatRupiah(selectedAlokasi.nominal), color: 'text-[#1F2937]' },
                     { label: 'Total Realisasi', value: formatRupiah(totalReal), color: 'text-[#8F2438]' },
                     {
-                      label: overBudget ? 'Over Budget' : 'Sisa Anggaran',
-                      value: overBudget 
-                        ? `${formatRupiah(Math.abs(sisa))} (+${Math.round((Math.abs(sisa) / selectedAlokasi.nominal) * 100)}%)` 
+                      label: 'Sisa Anggaran',
+                      value: overBudget
+                        ? `-${formatRupiah(Math.abs(sisa))}`
                         : formatRupiah(sisa),
-                      color: overBudget ? 'text-[#C88719]' : 'text-[#16805B]'
+                      color: overBudget ? 'text-[#B42318]' : 'text-[#16805B]'
                     },
                     { label: 'Jumlah Realisasi', value: `${realisasiList.length} kali`, color: 'text-[#1F2937]' },
                   ].map(s => (
@@ -459,7 +459,7 @@ export function RealisasiAnggaranPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                     </svg>
                     <p className="text-xs text-[#C88719]">
-                      Realisasi CAPEX melebihi anggaran sebesar {formatRupiah(Math.abs(sisa))}.
+                      Realisasi {selectedAlokasi.jenis} melebihi anggaran sebesar {formatRupiah(Math.abs(sisa))}.
                     </p>
                   </div>
                 )}
@@ -558,12 +558,12 @@ export function RealisasiAnggaranPage() {
       {/* Add Realisasi Modal */}
       <Modal
         open={modalOpen}
-        onClose={() => { setModalOpen(false); setNominalError(''); setCapexWarning(''); setFileDokumen(null); setFileDokumenName(''); }}
+        onClose={() => { setModalOpen(false); setNominalError(''); setOverBudgetWarning(''); setFileDokumen(null); setFileDokumenName(''); }}
         title={editingRealisasiId ? "Edit Realisasi Anggaran" : "Tambah Realisasi Anggaran"}
         subtitle={selectedAlokasi ? `${selectedDosen?.nama} — ${parseKeperluan(selectedAlokasi.keperluan).join(', ')}` : ''}
         footer={
           <div className="flex gap-3 justify-end">
-            <Button variant="secondary" onClick={() => { setModalOpen(false); setNominalError(''); setCapexWarning(''); setFileDokumen(null); setFileDokumenName(''); }} disabled={isSaving}>Batal</Button>
+            <Button variant="secondary" onClick={() => { setModalOpen(false); setNominalError(''); setOverBudgetWarning(''); setFileDokumen(null); setFileDokumenName(''); }} disabled={isSaving}>Batal</Button>
             <Button onClick={handleSubmitRealisasi} disabled={!!nominalError || isSaving}>
               {isSaving ? 'Menyimpan...' : 'Simpan Realisasi'}
             </Button>
@@ -575,8 +575,8 @@ export function RealisasiAnggaranPage() {
             <div className="flex gap-3">
               <div className="flex-1 p-3 bg-[#F7F7F8] rounded-[10px]">
                 <p className="text-xs text-[#98A2B3]">Sisa Anggaran</p>
-                <p className={`text-sm font-bold ${sisa < 0 ? 'text-[#C88719]' : 'text-[#16805B]'}`}>
-                  {sisa < 0 ? `Over ${formatRupiah(Math.abs(sisa))}` : formatRupiah(sisa)}
+                <p className={`text-sm font-bold ${sisa < 0 ? 'text-[#B42318]' : 'text-[#16805B]'}`}>
+                  {sisa < 0 ? `-${formatRupiah(Math.abs(sisa))}` : formatRupiah(sisa)}
                 </p>
               </div>
               <div className="flex-1 p-3 bg-[#F7F7F8] rounded-[10px]">
@@ -608,12 +608,12 @@ export function RealisasiAnggaranPage() {
                 }}
                 error={!!nominalError}
               />
-              {capexWarning && (
+              {overBudgetWarning && (
                 <div className="flex items-start gap-1.5 mt-1 p-1.5 bg-[#FFF4D6] rounded-[6px] border border-[#C88719]/20">
                   <svg className="w-3.5 h-3.5 text-[#C88719] mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                   </svg>
-                  <p className="text-[10px] text-[#C88719] leading-tight">{capexWarning}</p>
+                  <p className="text-[10px] text-[#C88719] leading-tight">{overBudgetWarning}</p>
                 </div>
               )}
             </FormField>
